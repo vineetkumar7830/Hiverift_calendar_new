@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #1a1a2e;
+  --color-indigo: #6366f1;
+  --color-violet: #8b5cf6;
+}
+
+@layer base {
+  body {
+    @apply bg-navy text-gray-100 antialiased min-h-screen;
+    background: radial-gradient(circle at top, #2e2e48, #1a1a2e);
+  }
+}
+
+/* Glassmorphism utilities */
+@layer utilities {
+  .glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+  }
+}
