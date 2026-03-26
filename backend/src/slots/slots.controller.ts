@@ -9,6 +9,7 @@ import {
 import { SlotsService } from './slots.service';
 import { BookSlotDto } from './dto/book-slot.dto';
 import { CancelSlotDto } from './dto/cancel-slot.dto';
+import { RescheduleSlotDto } from './dto/reschedule-slot.dto';
 
 @Controller('api/slots')
 export class SlotsController {
@@ -27,5 +28,10 @@ export class SlotsController {
   @Patch('cancel')
   cancelSlot(@Body() cancelSlotDto: CancelSlotDto) {
     return this.slotsService.cancelSlot(cancelSlotDto.token);
+  }
+
+  @Patch('reschedule')
+  rescheduleSlot(@Body() rescheduleSlotDto: RescheduleSlotDto) {
+    return this.slotsService.rescheduleSlot(rescheduleSlotDto);
   }
 }

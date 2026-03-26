@@ -12,6 +12,7 @@ import {
   ConfigDocument,
 } from '../schemas/config.schema';
 import { BookSlotDto } from './dto/book-slot.dto';
+import { RescheduleSlotDto } from './dto/reschedule-slot.dto';
 import { MailService } from '../mail/mail.service';
 
 @Injectable()
@@ -29,14 +30,14 @@ export class SlotsService {
     const slots: string[] = [];
     for (let h = 10; h < 19; h++) {
       slots.push(`${h.toString().padStart(2, '0')}:00`);
-      if (h < 18 || (h === 18 && true)) {
-        slots.push(`${h.toString().padStart(2, '0')}:30`);
-      }
+      slots.push(`${h.toString().padStart(2, '0')}:15`);
+      slots.push(`${h.toString().padStart(2, '0')}:30`);
+      slots.push(`${h.toString().padStart(2, '0')}:45`);
     }
     // Filter to only include slots where endTime <= 19:00
     return slots.filter((slot) => {
       const [hh, mm] = slot.split(':').map(Number);
-      const endMinutes = hh * 60 + mm + 30;
+      const endMinutes = hh * 60 + mm + 15;
       return endMinutes <= 19 * 60; // end by 7 PM
     });
   }
@@ -46,7 +47,7 @@ export class SlotsService {
    */
   private getEndTime(startTime: string): string {
     const [h, m] = startTime.split(':').map(Number);
-    const totalMinutes = h * 60 + m + 30;
+    const totalMinutes = h * 60 + m + 15;
     const endH = Math.floor(totalMinutes / 60);
     const endM = totalMinutes % 60;
     return `${endH.toString().padStart(2, '0')}:${endM.toString().padStart(2, '0')}`;
@@ -231,5 +232,70 @@ export class SlotsService {
     await booking.save();
 
     return { message: 'Booking cancelled successfully' };
+  }
+
+  /**
+   * Reschedule a booking
+   */
+  async rescheduleSlot(dto: RescheduleSlotDto) {
+    // 1. Find existing booking
+    const booking = await this.bookingModel.findOne({ token: dto.token, status: 'booked' });
+    if (!booking) {
+      throw new BadRequestException('Booking not found or already cancelled');
+    }
+
+    // 2. Enforce 2-hour policy for rescheduling (same as cancellation)
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000;
+    const istNow = new Date(now.getTime() + istOffset + now.getTimezoneOffset() * 60 * 1000);
+
+    const [hOld, mOld] = booking.startTime.split(':').map(Number);
+    const bookingDate = new Date(booking.date + 'T00:00:00');
+    bookingDate.setHours(hOld, mOld, 0, 0);
+
+    const diffMs = bookingDate.getTime() - istNow.getTime();
+    if (diffMs / (1000 * 60 * 60) < 2) {
+      throw new BadRequestException('Rescheduling must be done at least 2 hours before the meeting');
+    }
+
+    // 3. Check availability of new slot
+    const endTime = this.getEndTime(dto.startTime);
+    
+    // Admin block check
+    const config = await this.configModel.findOne({ date: dto.date }).lean();
+    if (config?.isFullDayBlocked || config?.blockedSlots?.includes(dto.startTime)) {
+      throw new BadRequestException('The selected slot is currently unavailable');
+    }
+
+    // Existing booking check (excluding current booking)
+    const existingOtherBooking = await this.bookingModel.findOne({
+      date: dto.date,
+      startTime: dto.startTime,
+      status: 'booked',
+      _id: { $ne: booking._id }
+    });
+    if (existingOtherBooking) {
+      throw new ConflictException('The selected slot is already booked');
+    }
+
+    // 4. Update the booking
+    booking.date = dto.date;
+    booking.startTime = dto.startTime;
+    booking.endTime = endTime;
+    booking.status = 'booked'; // Ensure it's active
+    await booking.save();
+
+    // 5. Send NEW confirmation email
+    this.mailService.sendBookingConfirmation(booking);
+
+    return {
+      message: 'Booking rescheduled successfully',
+      booking: {
+        id: booking._id,
+        date: booking.date,
+        startTime: booking.startTime,
+        endTime: booking.endTime,
+      }
+    };
   }
 }

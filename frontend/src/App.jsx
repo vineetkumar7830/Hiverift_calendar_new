@@ -8,6 +8,7 @@ function App() {
       <Routes>
         <Route path="/" element={<BookingPage />} />
         <Route path="/cancel" element={<BookingPage isCancelMode />} />
+        <Route path="/reschedule" element={<BookingPage isRescheduleMode />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
