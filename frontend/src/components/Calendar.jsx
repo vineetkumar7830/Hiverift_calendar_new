@@ -41,20 +41,29 @@ export default function Calendar({ selectedDate, onSelectDate }) {
     const isDisabled = isPast || isSunday;
     const isSelected = selectedDate === dateStr;
 
+    const hasSlots = !isDisabled; // Mocked availability dot
+
     days.push(
       <button
         key={i}
         disabled={isDisabled}
         onClick={() => !isDisabled && onSelectDate(dateStr)}
         className={cn(
-          "h-10 w-10 rounded-full flex items-center justify-center text-sm font-medium transition-all",
+          "text-sm font-medium transition-all relative",
+          "w-10 h-10 flex items-center justify-center mx-auto rounded-full",
           isDisabled 
-            ? "text-gray-500 cursor-not-allowed opacity-50" 
-            : "hover:bg-indigo-500/20 text-gray-200 cursor-pointer",
-          isSelected && !isDisabled ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-600" : ""
+            ? "text-gray-300 cursor-not-allowed" 
+            : "hover:bg-blue-50 text-gray-700 cursor-pointer",
+          isSelected && !isDisabled ? "bg-blue-600 text-white" : ""
         )}
       >
-        {i}
+        <span>{i}</span>
+        {hasSlots && !isSelected && (
+          <div className={cn(
+            "absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full",
+            isSelected ? "bg-white" : "bg-gray-400"
+          )} />
+        )}
       </button>
     );
   }
@@ -62,22 +71,22 @@ export default function Calendar({ selectedDate, onSelectDate }) {
   const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   return (
-    <div className="glass rounded-2xl p-6 w-full max-w-sm mx-auto">
-      <div className="flex items-center justify-between mb-6">
-        <button onClick={handlePrevMonth} className="p-2 rounded-full hover:bg-white/10 transition">
-          <ChevronLeft className="w-5 h-5 text-gray-300" />
+    <div className="bg-white p-4 w-full">
+      <div className="flex items-center justify-between mb-6 px-2">
+        <button onClick={handlePrevMonth} className="p-2 rounded-full hover:bg-gray-100 transition">
+          <ChevronLeft className="w-5 h-5 text-gray-600" />
         </button>
-        <h2 className="text-lg font-semibold text-white">
+        <h2 className="text-md font-bold text-gray-800">
           {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
         </h2>
-        <button onClick={handleNextMonth} className="p-2 rounded-full hover:bg-white/10 transition">
-          <ChevronRight className="w-5 h-5 text-gray-300" />
+        <button onClick={handleNextMonth} className="p-2 rounded-full hover:bg-gray-100 transition">
+          <ChevronRight className="w-5 h-5 text-gray-600" />
         </button>
       </div>
       
-      <div className="grid grid-cols-7 gap-1 text-center mb-2">
-        {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
-          <div key={day} className="text-xs font-medium text-gray-400">
+      <div className="grid grid-cols-7 gap-1 text-center mb-4">
+        {['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((day) => (
+          <div key={day} className="text-[10px] font-bold text-gray-500">
             {day}
           </div>
         ))}

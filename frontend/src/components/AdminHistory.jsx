@@ -11,61 +11,69 @@ export default function AdminHistory({ bookings, isLoading }) {
 
   if (!bookings || bookings.length === 0) {
     return (
-      <div className="text-center py-20 bg-black/20 rounded-2xl border border-white/5">
-        <p className="text-gray-400">No bookings found in history.</p>
+      <div className="text-center py-20 bg-white rounded-2xl border border-gray-100 shadow-sm">
+        <p className="text-gray-500 font-medium tracking-tight">No bookings found in history.</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-white/10 bg-black/20">
-      <table className="w-full text-left text-sm text-gray-300">
-        <thead className="bg-white/5 text-xs uppercase text-gray-400">
-          <tr>
-            <th className="px-6 py-4 rounded-tl-2xl">Date & Time</th>
-            <th className="px-6 py-4">User Info</th>
-            <th className="px-6 py-4 flex items-center gap-2"><Mail className="w-4 h-4" /> Guests</th>
-            <th className="px-6 py-4">Status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-white/5">
-          {bookings.map((b) => (
-            <tr key={b._id} className="hover:bg-white/5 transition-colors">
-              <td className="px-6 py-5">
-                <div className="flex items-center gap-2 font-medium text-white mb-1">
-                  <CalendarDays className="w-4 h-4 text-indigo-400" /> {b.date}
-                </div>
-                <div className="flex items-center gap-2 text-gray-400 text-xs">
-                  <Clock className="w-3.5 h-3.5" /> {b.startTime} - {b.endTime}
-                </div>
-              </td>
-              <td className="px-6 py-5">
-                <div className="font-medium text-white flex items-center gap-2 mb-1">
-                  <User className="w-4 h-4" /> {b.userDetails.name}
-                </div>
-                <div className="flex gap-3 text-xs text-gray-400 mt-2">
-                  <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5" /> {b.userDetails.email}</span>
-                  <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5" /> {b.userDetails.phone}</span>
-                </div>
-              </td>
-              <td className="px-6 py-5 text-xs text-gray-400">
-                {b.guests?.length ? b.guests.length + ' guest(s)' : 'None'}
-              </td>
-              <td className="px-6 py-5">
-                <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${
-                  b.status === 'booked' 
-                    ? 'bg-green-500/10 text-green-400 border-green-500/20'
-                    : b.status === 'rescheduled'
-                    ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                    : 'bg-red-500/10 text-red-400 border-red-500/20'
-                }`}>
-                  {b.status.toUpperCase()}
-                </span>
-              </td>
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl shadow-gray-200/50">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm text-gray-700">
+          <thead className="bg-gray-50 text-[11px] uppercase text-gray-400 font-black tracking-widest border-b border-gray-100">
+            <tr>
+              <th className="px-6 py-5">Date & Time</th>
+              <th className="px-6 py-5">User Info</th>
+              <th className="px-6 py-5">Guests</th>
+              <th className="px-6 py-5">Status</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-gray-50">
+            {bookings.map((b) => (
+              <tr key={b._id} className="hover:bg-gray-50/50 transition-colors group">
+                <td className="px-6 py-5">
+                  <div className="flex items-center gap-2 font-bold text-gray-900 mb-1.5">
+                    <CalendarDays className="w-4 h-4 text-blue-500" /> {b.date}
+                  </div>
+                  <div className="flex items-center gap-2 text-gray-500 text-xs font-medium">
+                    <Clock className="w-3.5 h-3.5" /> {b.startTime} - {b.endTime}
+                  </div>
+                </td>
+                <td className="px-6 py-5">
+                  <div className="font-bold text-gray-900 flex items-center gap-2 mb-2">
+                    <User className="w-4 h-4 text-gray-400" /> {b.userDetails.name}
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-xs text-gray-500 font-medium">
+                    <span className="flex items-center gap-2 hover:text-blue-600 transition-colors cursor-pointer"><Mail className="w-3.5 h-3.5" /> {b.userDetails.email}</span>
+                    <span className="flex items-center gap-2"><Phone className="w-3.5 h-3.5" /> {b.userDetails.phone}</span>
+                  </div>
+                </td>
+                <td className="px-6 py-5">
+                  {b.guests?.length ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-100 text-gray-600 rounded-lg font-bold text-[11px]">
+                      <Mail className="w-3 h-3 text-gray-400" /> {b.guests.length} GUEST(S)
+                    </span>
+                  ) : (
+                    <span className="text-gray-300 font-bold text-[11px] uppercase tracking-tighter">No Guests</span>
+                  )}
+                </td>
+                <td className="px-6 py-5">
+                  <span className={`inline-flex px-3 py-1.5 text-[11px] font-black rounded-lg border uppercase tracking-wider ${
+                    b.status === 'booked' 
+                      ? 'bg-green-50 text-green-700 border-green-200 shadow-sm shadow-green-100'
+                      : b.status === 'rescheduled'
+                      ? 'bg-blue-50 text-blue-700 border-blue-200 shadow-sm shadow-blue-100'
+                      : 'bg-red-50 text-red-700 border-red-200 shadow-sm shadow-red-100'
+                  }`}>
+                    {b.status}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

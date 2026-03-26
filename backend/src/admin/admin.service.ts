@@ -29,7 +29,11 @@ export class AdminService {
     const adminEmail = this.configService.get<string>('ADMIN_EMAIL');
     const adminPassword = this.configService.get<string>('ADMIN_PASSWORD');
 
+    console.log('Login attempt:', { email, password });
+    console.log('Expected:', { adminEmail, adminPassword });
+
     if (email !== adminEmail || password !== adminPassword) {
+      console.error('Invalid credentials mismatch');
       throw new UnauthorizedException('Invalid credentials');
     }
 

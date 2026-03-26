@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy: #1a1a2e;
-  --color-indigo: #6366f1;
-  --color-violet: #8b5cf6;
+  --color-navy: #f4f5f7;
+  --color-indigo: #0069ff;
+  --color-violet: #0069ff;
 }
 
 @layer base {
   body {
-    @apply bg-navy text-gray-100 antialiased min-h-screen;
-    background: radial-gradient(circle at top, #2e2e48, #1a1a2e);
+    @apply bg-navy text-[#1a1a1a] antialiased min-h-screen font-sans;
+    background: #f4f5f7;
   }
 }
 
-/* Glassmorphism utilities */
+/* Updated glass for light mode - essentially a clean card */
 @layer utilities {
   .glass {
-    @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl;
+    @apply bg-white border border-gray-200 shadow-sm;
   }
 }

@@ -18,6 +18,7 @@ export const apiService = {
   getAvailableSlots: (date) => api.get(`/slots/available?date=${date}`),
   bookSlot: (data) => api.post('/slots/book', data),
   cancelSlot: (token) => api.patch('/slots/cancel', { token }),
+  rescheduleSlot: (data) => api.patch('/slots/reschedule', data),
 
   // Admin
   login: (email, password) => api.post('/admin/login', { email, password }),

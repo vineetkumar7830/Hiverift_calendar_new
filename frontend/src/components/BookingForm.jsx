@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { User, Mail, Phone, Users, AlignLeft, Send, Plus, X } from 'lucide-react';
+import { User, Mail, Phone, Users, AlignLeft, Send, Plus, X, Clock } from 'lucide-react';
 import { cn } from '../lib/utils';
 
-export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
+export default function BookingForm({ onSubmit, date, time, isSubmitting, timeFormat = '12h' }) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -47,22 +47,53 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="glass rounded-2xl p-6 lg:p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-6 pb-6 border-b border-white/10">
-        <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-violet-400">
-          Confirm Details
-        </h2>
-        <p className="text-gray-400 mt-1 flex items-center gap-2">
-          Meeting on <span className="font-semibold text-white">{date}</span> at <span className="font-semibold text-white">{time}</span> (30 min)
-        </p>
+    <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 lg:p-8 shadow-sm border border-gray-100">
+      <div className="mb-8 pb-6 border-b border-gray-100">
+        <h2 className="text-xl font-bold text-gray-800 mb-6">Confirm Details</h2>
+        
+        <div className="space-y-3 text-gray-600 font-bold mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-5 h-5 flex items-center justify-center border-2 border-gray-500 rounded-full text-[10px] font-black">15</div>
+            <span>15 min</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Phone className="w-5 h-5 text-gray-500" />
+            <span>Phone call</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Clock className="w-5 h-5 text-gray-500" />
+            <span>
+              {(() => {
+                const format = (t) => {
+                  const [h, m] = t.split(':').map(Number);
+                  if (timeFormat === '24h') return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                  const s = h >= 12 ? 'pm' : 'am';
+                  const dh = h % 12 || 12;
+                  return `${dh}:${m.toString().padStart(2, '0')}${s}`;
+                };
+
+                const [h, m] = time.split(':').map(Number);
+                const total = h * 60 + m + 15;
+                const eh = Math.floor(total / 60);
+                const em = total % 60;
+                const endStr = `${eh.toString().padStart(2, '0')}:${em.toString().padStart(2, '0')}`;
+                
+                return `${format(time)} - ${format(endStr)}, ${new Date(date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`;
+              })()}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-gray-500 text-sm">
+             🌐 India Standard Time
+          </div>
+        </div>
       </div>
 
       <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Name */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-2">
-              <User className="w-4 h-4 text-indigo-400" /> Full Name *
+            <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-2">
+              <User className="w-4 h-4 text-blue-600" /> Full Name *
             </label>
             <input
               required
@@ -70,14 +101,14 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
               value={formData.name}
               onChange={handleChange}
               placeholder="John Doe"
-              className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             />
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-2">
-              <Mail className="w-4 h-4 text-indigo-400" /> Email Address *
+            <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-2">
+              <Mail className="w-4 h-4 text-blue-600" /> Email Address *
             </label>
             <input
               required
@@ -86,14 +117,14 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
               value={formData.email}
               onChange={handleChange}
               placeholder="john@example.com"
-              className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             />
           </div>
 
           {/* Phone */}
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-2">
-              <Phone className="w-4 h-4 text-indigo-400" /> Mobile Number *
+            <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-2">
+              <Phone className="w-4 h-4 text-blue-600" /> Mobile Number *
             </label>
             <input
               required
@@ -104,15 +135,15 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
               value={formData.phone}
               onChange={handleChange}
               placeholder="9876543210"
-              className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
             />
           </div>
         </div>
 
         {/* Guests */}
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-2">
-            <Users className="w-4 h-4 text-indigo-400" /> Guest Emails (Max 10)
+          <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-2">
+            <Users className="w-4 h-4 text-blue-600" /> Guest Emails (Max 10)
           </label>
           <div className="flex gap-2 mb-3">
             <input
@@ -122,13 +153,13 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
               onKeyDown={handleGuestKeyDown}
               disabled={guests.length >= 10}
               placeholder="guest@example.com"
-              className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:opacity-50 transition-all"
+              className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 transition-all"
             />
             <button
               type="button"
               onClick={handleAddGuest}
               disabled={guests.length >= 10 || !guestInput}
-              className="px-4 bg-white/10 hover:bg-white/20 text-white rounded-xl transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed border border-gray-200"
             >
               <Plus className="w-5 h-5" />
             </button>
@@ -137,9 +168,9 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
           {guests.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {guests.map((guest, idx) => (
-                <div key={idx} className="bg-indigo-500/20 border border-indigo-500/30 text-indigo-200 text-xs px-3 py-1.5 rounded-full flex items-center gap-2">
+                <div key={idx} className="bg-blue-50 border border-blue-100 text-blue-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-2">
                   {guest}
-                  <button type="button" onClick={() => handleRemoveGuest(idx)} className="hover:text-white transition">
+                  <button type="button" onClick={() => handleRemoveGuest(idx)} className="hover:text-blue-900 transition">
                     <X className="w-3 h-3" />
                   </button>
                 </div>
@@ -150,8 +181,8 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-medium text-gray-300 mb-1.5 flex items-center gap-2">
-            <AlignLeft className="w-4 h-4 text-indigo-400" /> Description / Notes
+          <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-2">
+            <AlignLeft className="w-4 h-4 text-blue-600" /> Description / Notes
           </label>
           <textarea
             name="description"
@@ -160,7 +191,7 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
             maxLength={500}
             rows={3}
             placeholder="Anything we should know before the meeting?"
-            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all resize-none"
+            className="w-full bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none"
           />
           <div className="text-right text-xs text-gray-500 mt-1">
             {formData.description.length}/500
@@ -171,10 +202,10 @@ export default function BookingForm({ onSubmit, date, time, isSubmitting }) {
           type="submit"
           disabled={isSubmitting}
           className={cn(
-            "w-full py-3.5 rounded-xl font-semibold text-white shadow-xl flex items-center justify-center gap-2 transition-all mt-6",
+            "w-full py-3.5 rounded-lg font-bold text-white shadow-md flex items-center justify-center gap-2 transition-all mt-6",
             isSubmitting 
-              ? "bg-indigo-600/50 cursor-not-allowed" 
-              : "bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-indigo-500/25 hover:shadow-indigo-500/40"
+              ? "bg-blue-400 cursor-not-allowed" 
+              : "bg-blue-600 hover:bg-blue-700 shadow-blue-500/20"
           )}
         >
           {isSubmitting ? (
